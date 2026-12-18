@@ -157,6 +157,7 @@ function renderSp(id){
    return h}
   const bs=getS(base);const mega=bs.ev.filter(e=>e[1]>=253&&e[2]).map(e=>`<div class="evo"><span class="arrow">${esc(evCond(e[1],e[2]))} →</span><span class="chip"${e[0]===s.i?' style="border-color:var(--ac);font-weight:700"':''}>${link(e[0])}</span></div>`).join('');
   return node(r,'',0)+mega})();
+ const LOC=ZHID?s.loc:s.loc.filter(l=>l[2]!==1),nHid=s.loc.length-LOC.length;
  const lv=[...s.lv].sort((a,b)=>a[1]-b[1]);
  const tabs=[['lv','Niveau',lv.length],['tm','CT',s.tm.length]];
  const body={lv:()=>mvTable(lv.map(([m,l])=>moveRow(m,l?'N.'+l:'—')).join('')),tm:()=>mvTable(s.tm.map(b=>moveRow(TMS[b],tmName(b))).join(''))};
@@ -170,8 +171,12 @@ function renderSp(id){
  <div><b>Taux de capture :</b> ${s.cr} · <b>Exp. de base :</b> ${s.xp} · <b>Bonheur de base :</b> ${s.hp}</div>
  ${s.h?`<div><b>Taille :</b> ${(s.h/10).toFixed(1)} m · <b>Poids :</b> ${(s.w/10).toFixed(1)} kg</div>`:''}</div></div>
  <div class="card"><h2>Évolutions</h2>${evo||'<span class="mut">Aucune</span>'}</div>
- <div class="card"><h2>Où le trouver</h2>${s.loc.length?`<div class="wrap"><table><thead><tr><th>Lieu</th><th>Méthode</th><th>Chance</th><th>Niveaux</th></tr></thead><tbody>${s.loc.map(l=>`<tr><td>${esc(l[0])}</td><td>${l[1]}</td><td class="num">${l[2]==null?'—':l[2]+' %'}</td><td>${l[3]==null?'—':l[3]===l[4]?l[3]:l[3]+'–'+l[4]}</td></tr>`).join('')}</tbody></table></div>`:'<span class="mut">Pas de rencontre sauvage.</span>'}</div>
+ <div class="card"><h2>Où le trouver</h2>${LOC.length?`<div class="wrap"><table><thead><tr><th>Lieu</th><th>Méthode</th><th>Chance</th><th>Niveaux</th></tr></thead><tbody>${LOC.map(l=>`<tr><td>${esc(l[0])}</td><td>${l[1]}</td><td class="num">${l[2]==null?'—':l[2]+' %'}</td><td>${l[3]==null?'—':l[3]===l[4]?l[3]:l[3]+'–'+l[4]}</td></tr>`).join('')}</tbody></table></div>`:(nHid?'':'<span class="mut">Pas de rencontre sauvage.</span>')}${nHid?'<div style="margin-top:8px" id="slock"></div>':''}</div>
  <div class="card"><h2>Attaques</h2><div class="tabs">${tabs.map(t=>`<button data-t="${t[0]}" class="${t[0]===lsTab?'on':''}">${t[1]} (${t[2]})</button>`).join('')}</div><div id="ls">${body[lsTab]()}</div></div>`;
+ const sl=document.getElementById('slock');
+ if(sl){sl.innerHTML='<input type="password" id="spw" placeholder="Mot de passe" autocomplete="off" style="width:130px"> <span class="mut small">Des rencontres rares sont masquées.</span>';
+  const i=document.getElementById('spw');i.onkeydown=ev=>{if(ev.key!=='Enter')return;
+   if(zUnlock(i.value))renderSp(id);else{i.value='';i.placeholder='Mot de passe incorrect'}}}
  app.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{lsTab=b.dataset.t;app.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('ls').innerHTML=body[lsTab]()});
 }
 // -------- attaques
